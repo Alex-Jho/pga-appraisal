@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PGA Appraisal vers</title>
+<title>PGA Appraisal</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -491,7 +491,7 @@ input:focus {
     <div class="login-card">
         <div class="logo">PGA</div>
 
-        <h1>PGA Appraisal</h1>
+        <h1>PGA Appraisal ver.1</h1>
         <div class="login-subtitle">
             Sistem Penilaian Kinerja Karyawan
         </div>
@@ -649,11 +649,18 @@ async function checkProfile(user) {
         throw new Error("Role akun tidak memiliki akses.");
     }
 
-    if (profile.role !== "leader") {
-        throw new Error(
-            "Login Admin PGA terdeteksi. Dashboard Admin akan dibuat pada tahap berikutnya."
-        );
-    }
+    if (profile.role === "admin_pga") {
+    currentUser = user;
+    document.getElementById("leaderName").textContent =
+        profile.full_name;
+
+    document.querySelector(".welcome h1").textContent =
+        "Dashboard Admin PGA";
+
+    showDashboard();
+    await loadAdminDashboard();
+    return;
+}
 
     currentUser = user;
 
@@ -882,6 +889,145 @@ ${
         dashboardContent.innerHTML = `
             <div class="empty-state">
                 Gagal mengambil data dashboard:<br>
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+    }
+}
+
+    
+/* =====================================
+   LOAD DASHBOARD ADMIN
+===================================== */
+
+async function loadAdminDashboard() {
+    dashboardContent.innerHTML =
+        '<div class="loading">Mengambil data Admin PGA...</div>';
+
+    try {
+        // Ambil periode aktif
+        const { data: periods, error: periodError } =
+            await supabaseClient
+                .from("appraisal_periods")
+                .select("id, period_name, start_date, end_date")
+                .eq("status", "active")
+                .order("start_date", { ascending: false })
+                .limit(1);
+
+        if (periodError) throw periodError;
+
+        if (!periods || periods.length === 0) {
+            dashboardContent.innerHTML =
+                '<div class="empty-state">Belum ada periode penilaian aktif.</div>';
+            return;
+        }
+
+        const period = periods[0];
+        currentPeriod = period;
+
+        // Ambil seluruh karyawan aktif
+        const { data: employees, error: employeeError } =
+            await supabaseClient
+                .from("employees")
+                .select(`
+                    id,
+                    employee_no,
+                    full_name,
+                    job_level,
+                    department,
+                    section
+                `)
+                .eq("is_active", true)
+                .order("full_name");
+
+        if (employeeError) throw employeeError;
+
+        // Ambil status penilaian pada periode aktif
+        const { data: appraisals, error: appraisalError } =
+            await supabaseClient
+                .from("appraisal_header")
+                .select("employee_id, status, submitted_at")
+                .eq("period_id", period.id);
+
+        if (appraisalError) throw appraisalError;
+
+        const appraisalMap = {};
+        (appraisals || []).forEach(item => {
+            appraisalMap[item.employee_id] = item;
+        });
+
+        const completed = employees.filter(
+            employee => appraisalMap[employee.id]?.status === "selesai"
+        ).length;
+
+        const pending = employees.length - completed;
+
+        let html = `
+            <section class="period-card">
+                <div class="period-label">PERIODE PENILAIAN AKTIF</div>
+                <div class="period-name">
+                    ${escapeHTML(period.period_name)}
+                </div>
+            </section>
+
+            <section class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-number">${employees.length}</div>
+                    <div class="summary-label">Total Karyawan</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-number number-green">${completed}</div>
+                    <div class="summary-label">Selesai Dinilai</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-number number-orange">${pending}</div>
+                    <div class="summary-label">Belum Dinilai</div>
+                </div>
+            </section>
+
+            <div class="section-title">Monitoring Penilaian Karyawan</div>
+            <section class="employee-list">
+        `;
+
+        if (employees.length === 0) {
+            html += `
+                <div class="empty-state">
+                    Belum ada karyawan aktif.
+                </div>
+            `;
+        } else {
+            employees.forEach(employee => {
+                const appraisal = appraisalMap[employee.id];
+                const isDone = appraisal?.status === "selesai";
+
+                html += `
+                    <article class="employee-card">
+                        <div class="employee-name">
+                            ${escapeHTML(employee.full_name)}
+                        </div>
+                        <div class="employee-meta">
+                            NIK: ${escapeHTML(employee.employee_no)}<br>
+                            Level: ${escapeHTML(employee.job_level)}<br>
+                            Departemen: ${escapeHTML(employee.department || "-")}<br>
+                            Section: ${escapeHTML(employee.section || "-")}
+                        </div>
+                        <span class="status ${
+                            isDone ? "status-done" : "status-pending"
+                        }">
+                            ${isDone ? "SELESAI" : "BELUM DINILAI"}
+                        </span>
+                    </article>
+                `;
+            });
+        }
+
+        html += "</section>";
+        dashboardContent.innerHTML = html;
+
+    } catch (error) {
+        dashboardContent.innerHTML = `
+            <div class="empty-state">
+                Gagal mengambil data Admin PGA:<br>
                 ${escapeHTML(error.message)}
             </div>
         `;
