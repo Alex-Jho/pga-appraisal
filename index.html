@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PGA Appraisal</title>
+    <title>Login - PGA Appraisal</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         * {
@@ -15,59 +17,130 @@
             min-height: 100vh;
             font-family: Arial, sans-serif;
             background: #f1f5f9;
-            color: #1e293b;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
+            color: #1e293b;
         }
 
         .container {
             width: 100%;
-            max-width: 480px;
+            max-width: 420px;
             background: white;
-            padding: 40px 30px;
+            padding: 35px;
             border-radius: 16px;
             box-shadow: 0 8px 30px rgba(0,0,0,0.07);
-            text-align: center;
         }
 
         .logo {
-            width: 64px;
-            height: 64px;
+            width: 60px;
+            height: 60px;
             margin: 0 auto 20px;
-            border-radius: 16px;
+            border-radius: 15px;
             background: #2563eb;
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 25px;
+            font-size: 23px;
             font-weight: bold;
         }
 
         h1 {
-            margin: 0 0 10px;
-            font-size: 26px;
+            text-align: center;
+            margin: 0 0 8px;
+            font-size: 25px;
         }
 
-        p {
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .error {
+            display: block;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .success {
+            display: block;
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .account {
+            display: none;
+            text-align: center;
+        }
+
+        .account h2 {
+            font-size: 20px;
+        }
+
+        .account p {
             color: #64748b;
             line-height: 1.6;
-            margin: 0;
         }
 
-        .status {
-            margin-top: 28px;
-            padding: 13px;
-            border-radius: 10px;
-            background: #eff6ff;
-            color: #1d4ed8;
-            font-size: 14px;
+        .logout {
+            background: #dc2626;
+            margin-top: 20px;
         }
 
         footer {
-            margin-top: 30px;
+            text-align: center;
+            margin-top: 28px;
             color: #94a3b8;
             font-size: 12px;
         }
@@ -76,27 +149,228 @@
 
 <body>
 
-    <main class="container">
-        <div class="logo">PGA</div>
+<div class="container">
 
+    <div class="logo">PGA</div>
+
+    <div id="loginPanel">
         <h1>PGA Appraisal</h1>
+        <div class="subtitle">Silakan login untuk melanjutkan</div>
 
-        <p>
-            Sistem Penilaian Kinerja Karyawan
-            <br>
-            Human Resources
-        </p>
+        <form id="loginForm">
+            <label>Email</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Masukkan email"
+                required
+            >
 
-        <div class="status">
-            Aplikasi berhasil dimuat.
-            <br>
-            Persiapan sistem sedang berlangsung.
-        </div>
+            <label>Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Masukkan password"
+                required
+            >
 
-        <footer>
-            Internal Employee Performance Appraisal
-        </footer>
-    </main>
+            <button type="submit" id="loginButton">
+                Login
+            </button>
+        </form>
+    </div>
+
+    <div id="accountPanel" class="account">
+        <h2>Login Berhasil</h2>
+        <p id="accountInfo"></p>
+        <button class="logout" id="logoutButton">
+            Logout
+        </button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <footer>
+        Internal Employee Performance Appraisal
+    </footer>
+
+</div>
+
+<script>
+    // =====================================
+    // KONFIGURASI SUPABASE
+    // =====================================
+
+    const SUPABASE_URL = "https://eeujnbrhqchaxvmazrxh.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_mdatSGkPH0YxRogMzDjD5w_kX-jeP7S";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    // =====================================
+    // ELEMEN HALAMAN
+    // =====================================
+
+    const loginPanel = document.getElementById("loginPanel");
+    const accountPanel = document.getElementById("accountPanel");
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const logoutButton = document.getElementById("logoutButton");
+    const message = document.getElementById("message");
+    const accountInfo = document.getElementById("accountInfo");
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = "message " + type;
+    }
+
+    function clearMessage() {
+        message.textContent = "";
+        message.className = "message";
+    }
+
+    function showLogin() {
+        loginPanel.style.display = "block";
+        accountPanel.style.display = "none";
+    }
+
+    function showAccount(profile) {
+        loginPanel.style.display = "none";
+        accountPanel.style.display = "block";
+
+        accountInfo.innerHTML = `
+            Selamat datang, <b>${escapeHTML(profile.full_name)}</b><br>
+            Role: <b>${escapeHTML(profile.role)}</b><br>
+            Status: Aktif
+        `;
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    // =====================================
+    // CEK PROFILE PENGGUNA
+    // =====================================
+
+    async function checkProfile(user) {
+        const { data, error } = await supabaseClient
+            .from("profiles")
+            .select("full_name, role, is_active")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (error) {
+            throw new Error("Gagal membaca profil: " + error.message);
+        }
+
+        if (!data) {
+            await supabaseClient.auth.signOut();
+            throw new Error("Profil pengguna tidak ditemukan.");
+        }
+
+        if (!data.is_active) {
+            await supabaseClient.auth.signOut();
+            throw new Error("Akun Anda sudah tidak aktif.");
+        }
+
+        if (!["admin_pga", "leader"].includes(data.role)) {
+            await supabaseClient.auth.signOut();
+            throw new Error("Role akun tidak memiliki akses.");
+        }
+
+        showAccount(data);
+        clearMessage();
+    }
+
+    // =====================================
+    // LOGIN
+    // =====================================
+
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        clearMessage();
+        loginButton.disabled = true;
+        loginButton.textContent = "Memproses...";
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        try {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+
+            if (error) throw error;
+
+            await checkProfile(data.user);
+
+        } catch (error) {
+            showLogin();
+            showMessage(error.message, "error");
+
+        } finally {
+            loginButton.disabled = false;
+            loginButton.textContent = "Login";
+        }
+    });
+
+    // =====================================
+    // LOGOUT
+    // =====================================
+
+    logoutButton.addEventListener("click", async function() {
+        logoutButton.disabled = true;
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        logoutButton.disabled = false;
+
+        if (error) {
+            showMessage(error.message, "error");
+            return;
+        }
+
+        showLogin();
+        clearMessage();
+    });
+
+    // =====================================
+    // CEK SESSION SAAT HALAMAN DIBUKA
+    // =====================================
+
+    async function initialize() {
+        try {
+            const { data, error } = await supabaseClient.auth.getSession();
+
+            if (error) throw error;
+
+            if (data.session) {
+                await checkProfile(data.session.user);
+            } else {
+                showLogin();
+            }
+
+        } catch (error) {
+            showLogin();
+            showMessage(error.message, "error");
+        }
+    }
+
+    initialize();
+</script>
 
 </body>
 </html>
