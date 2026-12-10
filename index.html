@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PGA Appraisal</title>
+<title>PGA Appraisal vers</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -586,6 +586,9 @@ const loginMessage = document.getElementById("loginMessage");
 const dashboardContent = document.getElementById("dashboardContent");
 
 let currentUser = null;
+let currentPeriod = null;
+let currentEmployees = [];
+let selectedEmployee = null;
 
 /* =====================================
    UTILITAS
@@ -693,6 +696,7 @@ async function loadDashboard(userId) {
         }
 
         const period = periods[0];
+        currentPeriod = period;
 
         // 2. Ambil penugasan Leader
         const { data: assignments, error: assignmentError } =
@@ -733,6 +737,7 @@ async function loadDashboard(userId) {
                 .order("full_name");
 
         if (employeeError) throw employeeError;
+        currentEmployees = employees;
 
         // 4. Ambil status penilaian
         const { data: appraisals, error: appraisalError } =
@@ -843,12 +848,26 @@ async function loadDashboard(userId) {
                         </span>
 
                         <div class="employee-note">
-                            ${
-                                isDone
-                                ? "Penilaian sudah dikirim."
-                                : "Menunggu penilaian dari Leader."
-                            }
-                        </div>
+    ${
+        isDone
+        ? "Penilaian sudah dikirim."
+        : "Menunggu penilaian dari Leader."
+    }
+</div>
+
+${
+    !isDone
+    ? `
+        <button
+            class="primary-btn"
+            style="margin-top:14px;"
+            onclick="openAppraisalForm('${employee.id}')"
+        >
+            Mulai Penilaian
+        </button>
+    `
+    : ""
+}
 
                     </article>
                 `;
@@ -868,6 +887,407 @@ async function loadDashboard(userId) {
         `;
     }
 }
+
+    
+/* =====================================
+   FORM PENILAIAN DINAMIS
+===================================== */
+
+async function openAppraisalForm(employeeId) {
+    selectedEmployee = currentEmployees.find(
+        employee => employee.id === employeeId
+    );
+
+    if (!selectedEmployee || !currentPeriod) {
+        alert("Data karyawan atau periode tidak ditemukan.");
+        return;
+    }
+
+    const formPage = document.getElementById("appraisalFormPage");
+
+    dashboardContent.classList.add("hidden");
+    formPage.classList.remove("hidden");
+
+    formPage.innerHTML = `
+        <div class="loading">Mengambil template penilaian...</div>
+    `;
+
+    try {
+        // Ambil template sesuai level jabatan
+        const { data: templates, error: templateError } =
+            await supabaseClient
+                .from("appraisal_templates")
+                .select("id, template_name, version")
+                .eq("job_level", selectedEmployee.job_level)
+                .eq("is_active", true)
+                .order("version", { ascending: false })
+                .limit(1);
+
+        if (templateError) throw templateError;
+
+        if (!templates || templates.length === 0) {
+            throw new Error(
+                "Template untuk jabatan " +
+                selectedEmployee.job_level +
+                " tidak ditemukan."
+            );
+        }
+
+        const template = templates[0];
+
+        // Ambil bagian formulir
+        const { data: sections, error: sectionError } =
+            await supabaseClient
+                .from("appraisal_template_sections")
+                .select("id, section_code, section_name, section_type, display_order")
+                .eq("template_id", template.id)
+                .order("display_order");
+
+        if (sectionError) throw sectionError;
+
+        const sectionIds = sections.map(section => section.id);
+
+        // Ambil seluruh field
+        const { data: fields, error: fieldError } =
+            await supabaseClient
+                .from("appraisal_template_fields")
+                .select(`
+                    id,
+                    section_id,
+                    field_code,
+                    field_label,
+                    input_type,
+                    is_required,
+                    min_value,
+                    max_value,
+                    options,
+                    display_order
+                `)
+                .in("section_id", sectionIds)
+                .order("display_order");
+
+        if (fieldError) throw fieldError;
+
+        let html = `
+            <div class="form-container">
+
+                <div class="form-header">
+                    <button
+                        type="button"
+                        class="secondary-btn"
+                        onclick="closeAppraisalForm()"
+                    >
+                        ← Kembali
+                    </button>
+
+                    <h2 style="margin-top:20px;">
+                        Form Penilaian Karyawan
+                    </h2>
+
+                    <p>
+                        ${escapeHTML(selectedEmployee.full_name)}
+                        · NIK ${escapeHTML(selectedEmployee.employee_no)}
+                    </p>
+
+                    <p>
+                        Jabatan: ${escapeHTML(selectedEmployee.job_level)}
+                    </p>
+
+                    <p>
+                        Periode: ${escapeHTML(currentPeriod.period_name)}
+                    </p>
+                </div>
+
+                <form id="dynamicAppraisalForm">
+        `;
+
+        // Render setiap bagian dan field
+        sections.forEach(section => {
+            const sectionFields = fields.filter(
+                field => field.section_id === section.id
+            );
+
+            html += `
+                <section class="form-section">
+                    <h3>${escapeHTML(section.section_name)}</h3>
+            `;
+
+            sectionFields.forEach(field => {
+                const requiredText = field.is_required
+                    ? '<span class="required-label">*</span>'
+                    : '';
+
+                html += `
+                    <div class="form-field">
+                        <label>
+                            ${escapeHTML(field.field_label)}
+                            ${requiredText}
+                        </label>
+                `;
+
+                if (field.input_type === "rating") {
+                    const scale = [
+                        { value: 5, label: "Sangat Baik" },
+                        { value: 4, label: "Baik" },
+                        { value: 3, label: "Cukup" },
+                        { value: 2, label: "Kurang" },
+                        { value: 1, label: "Sangat Kurang" }
+                    ];
+
+                    html += `<div class="rating-options">`;
+
+                    scale.forEach(item => {
+                        html += `
+                            <label class="rating-option">
+                                <input
+                                    type="radio"
+                                    name="${escapeHTML(field.field_code)}"
+                                    value="${item.value}"
+                                    data-field-code="${escapeHTML(field.field_code)}"
+                                    data-input-type="rating"
+                                    ${field.is_required ? "required" : ""}
+                                >
+                                ${item.value} - ${item.label}
+                            </label>
+                        `;
+                    });
+
+                    html += `</div>`;
+
+                } else if (field.input_type === "select") {
+                    const options = Array.isArray(field.options)
+                        ? field.options
+                        : [];
+
+                    html += `
+                        <select
+                            name="${escapeHTML(field.field_code)}"
+                            data-field-code="${escapeHTML(field.field_code)}"
+                            data-input-type="select"
+                            ${field.is_required ? "required" : ""}
+                        >
+                            <option value="">-- Pilih Metode --</option>
+                    `;
+
+                    options.forEach(option => {
+                        html += `
+                            <option value="${escapeHTML(option)}">
+                                ${escapeHTML(option)}
+                            </option>
+                        `;
+                    });
+
+                    html += `</select>`;
+
+                } else if (field.input_type === "number") {
+                    html += `
+                        <input
+                            type="number"
+                            name="${escapeHTML(field.field_code)}"
+                            data-field-code="${escapeHTML(field.field_code)}"
+                            data-input-type="number"
+                            ${field.min_value !== null ? `min="${field.min_value}"` : ""}
+                            ${field.max_value !== null ? `max="${field.max_value}"` : ""}
+                            ${field.is_required ? "required" : ""}
+                        >
+                    `;
+
+                } else {
+                    html += `
+                        <textarea
+                            name="${escapeHTML(field.field_code)}"
+                            data-field-code="${escapeHTML(field.field_code)}"
+                            data-input-type="text"
+                            placeholder="Isi jika diperlukan..."
+                            ${field.is_required ? "required" : ""}
+                        ></textarea>
+                    `;
+                }
+
+                html += `</div>`;
+            });
+
+            html += `</section>`;
+        });
+
+        html += `
+                    <div class="form-actions">
+                        <button
+                            type="button"
+                            class="secondary-btn"
+                            onclick="closeAppraisalForm()"
+                        >
+                            Batal
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="primary-btn"
+                            id="submitAppraisalButton"
+                        >
+                            Kirim Penilaian
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        `;
+
+        formPage.innerHTML = html;
+
+        document
+            .getElementById("dynamicAppraisalForm")
+            .addEventListener("submit", submitDynamicAppraisal);
+
+    } catch (error) {
+        formPage.innerHTML = `
+            <div class="empty-state">
+                Gagal memuat formulir:<br>
+                ${escapeHTML(error.message)}
+                <br><br>
+                <button
+                    class="secondary-btn"
+                    onclick="closeAppraisalForm()"
+                >
+                    Kembali
+                </button>
+            </div>
+        `;
+    }
+}
+
+/* =====================================
+   KEMBALI KE DASHBOARD
+===================================== */
+
+function closeAppraisalForm() {
+    document
+        .getElementById("appraisalFormPage")
+        .classList.add("hidden");
+
+    dashboardContent.classList.remove("hidden");
+}
+
+/* =====================================
+   KIRIM PENILAIAN
+===================================== */
+
+async function submitDynamicAppraisal(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const button = document.getElementById("submitAppraisalButton");
+
+    if (!selectedEmployee || !currentPeriod) {
+        alert("Data penilaian tidak lengkap.");
+        return;
+    }
+
+    if (!confirm(
+        "Apakah Anda yakin ingin mengirim penilaian karyawan ini? " +
+        "Setelah dikirim, penilaian akan terkunci."
+    )) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Mengirim...";
+
+    try {
+        const { data: fields, error: fieldError } =
+            await supabaseClient
+                .from("appraisal_template_fields")
+                .select(`
+                    field_code,
+                    input_type,
+                    is_required
+                `)
+                .in(
+                    "section_id",
+                    (
+                        await supabaseClient
+                            .from("appraisal_template_sections")
+                            .select("id")
+                            .eq(
+                                "template_id",
+                                (
+                                    await supabaseClient
+                                        .from("appraisal_templates")
+                                        .select("id")
+                                        .eq("job_level", selectedEmployee.job_level)
+                                        .eq("is_active", true)
+                                        .order("version", { ascending: false })
+                                        .limit(1)
+                                ).data[0].id
+                            )
+                    ).data.map(item => item.id)
+                );
+
+        if (fieldError) throw fieldError;
+
+        const answers = fields.map(field => {
+            const element = form.elements.namedItem(field.field_code);
+
+            if (field.input_type === "rating") {
+                const value = element.value;
+
+                return {
+                    field_code: field.field_code,
+                    numeric_value: value ? Number(value) : null,
+                    text_value: null
+                };
+            }
+
+            if (field.input_type === "number") {
+                return {
+                    field_code: field.field_code,
+                    numeric_value:
+                        element.value === ""
+                            ? null
+                            : Number(element.value),
+                    text_value: null
+                };
+            }
+
+            return {
+                field_code: field.field_code,
+                numeric_value: null,
+                text_value: element.value.trim() || null
+            };
+        });
+
+        const { data, error } = await supabaseClient.rpc(
+            "submit_appraisal",
+            {
+                p_employee_id: selectedEmployee.id,
+                p_period_id: currentPeriod.id,
+                p_answers: answers
+            }
+        );
+
+        if (error) throw error;
+
+        alert(
+            "Penilaian berhasil dikirim.\n\n" +
+            "Appraisal ID: " + data
+        );
+
+        document
+            .getElementById("appraisalFormPage")
+            .classList.add("hidden");
+
+        dashboardContent.classList.remove("hidden");
+
+        await loadDashboard(currentUser.id);
+
+    } catch (error) {
+        alert("Gagal mengirim penilaian:\n" + error.message);
+
+        button.disabled = false;
+        button.textContent = "Kirim Penilaian";
+    }
+}
+
 
 /* =====================================
    LOGIN
