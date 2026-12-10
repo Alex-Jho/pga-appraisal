@@ -181,6 +181,17 @@
     </div>
 
     <div id="accountPanel" class="account">
+        <div id="employeeTest" style="
+            display:none;
+            margin-top:20px;
+            padding:15px;
+            background:#f8fafc;
+            border-radius:10px;
+            text-align:left;
+        ">
+            <b>Data Karyawan</b>
+            <div id="employeeList" style="margin-top:12px;font-size:13px;"></div>
+        </div>
         <h2>Login Berhasil</h2>
         <p id="accountInfo"></p>
         <button class="logout" id="logoutButton">
@@ -291,6 +302,63 @@
 
         showAccount(data);
         clearMessage();
+
+        await loadEmployeeTest(user.id);
+    }
+
+    async function loadEmployeeTest(userId) {
+        const container = document.getElementById("employeeTest");
+        const list = document.getElementById("employeeList");
+
+        container.style.display = "block";
+        list.textContent = "Mengambil data karyawan...";
+
+        try {
+            const { data: assignments, error: assignmentError } =
+                await supabaseClient
+                    .from("leader_employee_assignments")
+                    .select("employee_id")
+                    .eq("leader_user_id", userId);
+
+            if (assignmentError) throw assignmentError;
+
+            const ids = assignments.map(item => item.employee_id);
+
+            if (ids.length === 0) {
+                list.textContent = "Belum ada karyawan yang ditugaskan.";
+                return;
+            }
+
+            const { data: employees, error: employeeError } =
+                await supabaseClient
+                    .from("employees")
+                    .select("employee_no, full_name, job_level, department, section")
+                    .in("id", ids)
+                    .eq("is_active", true)
+                    .order("full_name");
+
+            if (employeeError) throw employeeError;
+
+            if (!employees || employees.length === 0) {
+                list.textContent = "Tidak ada data karyawan aktif.";
+                return;
+            }
+
+            list.innerHTML = employees.map(employee => `
+                <div style="
+                    padding:10px 0;
+                    border-bottom:1px solid #e2e8f0;
+                ">
+                    <b>${escapeHTML(employee.full_name)}</b><br>
+                    NIK: ${escapeHTML(employee.employee_no)}<br>
+                    Level: ${escapeHTML(employee.job_level)}<br>
+                    Bagian: ${escapeHTML(employee.section || "-")}
+                </div>
+            `).join("");
+
+        } catch (error) {
+            list.textContent = "Gagal mengambil data: " + error.message;
+        } 
     }
 
     // =====================================
