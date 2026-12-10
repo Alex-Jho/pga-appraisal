@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PGA Appraisal</title>
 
+<!-- Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- ExcelJS untuk membuat file data mentah -->
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
 <style>
 * { box-sizing: border-box; }
@@ -17,130 +21,8 @@ body {
     color: #1e293b;
 }
 
-button, input { font: inherit; }
-
+button, input, select, textarea { font: inherit; }
 .hidden { display: none !important; }
-
-    /* FORM PENILAIAN */
-
-.form-container {
-    background: white;
-    padding: 24px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-}
-
-.form-header {
-    margin-bottom: 22px;
-}
-
-.form-header h2 {
-    margin: 0 0 8px;
-    font-size: 21px;
-}
-
-.form-header p {
-    color: #64748b;
-    font-size: 13px;
-    margin: 0;
-}
-
-.form-section {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 18px;
-    margin-bottom: 18px;
-}
-
-.form-section h3 {
-    margin: 0 0 16px;
-    font-size: 16px;
-}
-
-.form-field {
-    margin-bottom: 20px;
-}
-
-.form-field:last-child {
-    margin-bottom: 0;
-}
-
-.form-field label {
-    font-size: 13px;
-    line-height: 1.6;
-    margin-bottom: 10px;
-}
-
-.rating-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.rating-option {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    padding: 9px 12px;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.rating-option input {
-    width: auto;
-    margin: 0;
-}
-
-.form-field textarea,
-.form-field select,
-.form-field input[type="text"] {
-    width: 100%;
-    padding: 11px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    font: inherit;
-    font-size: 13px;
-}
-
-.form-field textarea {
-    min-height: 85px;
-    resize: vertical;
-}
-
-.required-label {
-    color: #dc2626;
-}
-
-.form-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 22px;
-}
-
-.secondary-btn {
-    padding: 12px 18px;
-    background: #e2e8f0;
-    color: #334155;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-@media(max-width:600px) {
-    .form-container {
-        padding: 16px;
-    }
-
-    .form-section {
-        padding: 14px;
-    }
-
-    .rating-option {
-        padding: 8px;
-    }
-}
 
 .login-wrapper {
     min-height: 100vh;
@@ -222,6 +104,15 @@ input:focus {
     cursor: not-allowed;
 }
 
+.secondary-btn {
+    padding: 12px 18px;
+    background: #e2e8f0;
+    color: #334155;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
 .message {
     display: none;
     margin-top: 16px;
@@ -290,9 +181,7 @@ input:focus {
     padding: 0 20px 40px;
 }
 
-.welcome {
-    margin-bottom: 24px;
-}
+.welcome { margin-bottom: 24px; }
 
 .welcome h1 {
     margin: 0 0 7px;
@@ -441,6 +330,18 @@ input:focus {
     grid-column: 1 / -1;
 }
 
+.export-toolbar {
+    background: white;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.export-toolbar .primary-btn {
+    max-width: 260px;
+}
+
 .footer {
     text-align: center;
     color: #94a3b8;
@@ -448,38 +349,108 @@ input:focus {
     margin-top: 35px;
 }
 
-@media (max-width: 650px) {
-    .summary-grid {
-        gap: 8px;
-    }
+/* FORM PENILAIAN */
 
-    .summary-card {
-        padding: 13px;
-    }
+.form-container {
+    background: white;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
 
-    .summary-number {
-        font-size: 24px;
-    }
+.form-header { margin-bottom: 22px; }
 
-    .summary-label {
-        font-size: 10px;
-    }
+.form-header h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+}
 
-    .employee-list {
-        grid-template-columns: 1fr;
-    }
+.form-header p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 6px 0;
+}
 
-    .main {
-        margin-top: 22px;
-    }
+.form-section {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
 
-    .topbar {
-        padding: 15px;
-    }
+.form-section h3 {
+    margin: 0 0 16px;
+    font-size: 16px;
+}
 
-    .welcome h1 {
-        font-size: 22px;
-    }
+.form-field { margin-bottom: 20px; }
+.form-field:last-child { margin-bottom: 0; }
+
+.form-field label {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.rating-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rating-option {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.rating-option input {
+    width: auto;
+    margin: 0;
+}
+
+.form-field textarea,
+.form-field select,
+.form-field input[type="text"],
+.form-field input[type="number"] {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+}
+
+.form-field textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.required-label { color: #dc2626; }
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+@media(max-width:650px) {
+    .summary-grid { gap: 8px; }
+    .summary-card { padding: 13px; }
+    .summary-number { font-size: 24px; }
+    .summary-label { font-size: 10px; }
+    .employee-list { grid-template-columns: 1fr; }
+    .main { margin-top: 22px; }
+    .topbar { padding: 15px; }
+    .welcome h1 { font-size: 22px; }
+    .form-container { padding: 16px; }
+    .form-section { padding: 14px; }
+    .rating-option { padding: 8px; }
 }
 </style>
 </head>
@@ -543,7 +514,7 @@ input:focus {
     <main class="main">
 
         <div class="welcome">
-            <h1>Dashboard Leader</h1>
+            <h1 id="dashboardTitle">Dashboard Leader</h1>
             <p>Selamat datang, <b id="leaderName">-</b></p>
         </div>
 
@@ -574,7 +545,7 @@ const supabaseClient = window.supabase.createClient(
 );
 
 /* =====================================
-   ELEMEN HALAMAN
+   ELEMEN DAN VARIABEL
 ===================================== */
 
 const loginPage = document.getElementById("loginPage");
@@ -649,39 +620,39 @@ async function checkProfile(user) {
         throw new Error("Role akun tidak memiliki akses.");
     }
 
+    currentUser = user;
+
+    document.getElementById("leaderName").textContent =
+        profile.full_name;
+
     if (profile.role === "admin_pga") {
-    currentUser = user;
-    document.getElementById("leaderName").textContent =
-        profile.full_name;
+        document.getElementById("dashboardTitle").textContent =
+            "Dashboard Admin PGA";
 
-    document.querySelector(".welcome h1").textContent =
-        "Dashboard Admin PGA";
+        showDashboard();
+        await loadAdminDashboard();
+        return;
+    }
 
-    showDashboard();
-    await loadAdminDashboard();
-    return;
-}
-
-    currentUser = user;
-
-    document.getElementById("leaderName").textContent =
-        profile.full_name;
+    document.getElementById("dashboardTitle").textContent =
+        "Dashboard Leader";
 
     showDashboard();
-
     await loadDashboard(user.id);
 }
 
 /* =====================================
-   LOAD DASHBOARD LEADER
+   DASHBOARD LEADER
 ===================================== */
 
 async function loadDashboard(userId) {
     dashboardContent.innerHTML =
         '<div class="loading">Mengambil data dashboard...</div>';
 
-    try {
+    document.getElementById("appraisalFormPage").classList.add("hidden");
+    dashboardContent.classList.remove("hidden");
 
+    try {
         // 1. Ambil periode aktif
         const { data: periods, error: periodError } =
             await supabaseClient
@@ -714,11 +685,13 @@ async function loadDashboard(userId) {
 
         if (assignmentError) throw assignmentError;
 
-        const employeeIds = assignments.map(
+        const employeeIds = (assignments || []).map(
             item => item.employee_id
         );
 
         if (employeeIds.length === 0) {
+            currentEmployees = [];
+
             dashboardContent.innerHTML = `
                 <div class="empty-state">
                     Belum ada karyawan yang ditugaskan kepada Anda.
@@ -745,7 +718,8 @@ async function loadDashboard(userId) {
                 .order("full_name");
 
         if (employeeError) throw employeeError;
-        currentEmployees = employees;
+
+        currentEmployees = employees || [];
 
         // 4. Ambil status penilaian
         const { data: appraisals, error: appraisalError } =
@@ -764,11 +738,11 @@ async function loadDashboard(userId) {
         });
 
         // 5. Hitung ringkasan
-        const completed = employees.filter(employee =>
+        const completed = currentEmployees.filter(employee =>
             appraisalMap[employee.id]?.status === "selesai"
         ).length;
 
-        const pending = employees.length - completed;
+        const pending = currentEmployees.length - completed;
 
         const formatDate = date => {
             return new Date(date + "T00:00:00").toLocaleDateString(
@@ -797,7 +771,7 @@ async function loadDashboard(userId) {
             <section class="summary-grid">
                 <div class="summary-card">
                     <div class="summary-number">
-                        ${employees.length}
+                        ${currentEmployees.length}
                     </div>
                     <div class="summary-label">Total Karyawan</div>
                 </div>
@@ -818,20 +792,17 @@ async function loadDashboard(userId) {
             </section>
 
             <div class="section-title">Daftar Karyawan</div>
-
             <section class="employee-list">
         `;
 
-        // 7. Tampilkan kartu karyawan
-        if (employees.length === 0) {
+        if (currentEmployees.length === 0) {
             html += `
                 <div class="empty-state">
                     Tidak ada karyawan aktif.
                 </div>
             `;
         } else {
-            employees.forEach(employee => {
-
+            currentEmployees.forEach(employee => {
                 const appraisal = appraisalMap[employee.id];
                 const isDone = appraisal?.status === "selesai";
 
@@ -856,26 +827,26 @@ async function loadDashboard(userId) {
                         </span>
 
                         <div class="employee-note">
-    ${
-        isDone
-        ? "Penilaian sudah dikirim."
-        : "Menunggu penilaian dari Leader."
-    }
-</div>
+                            ${
+                                isDone
+                                ? "Penilaian sudah dikirim."
+                                : "Menunggu penilaian dari Leader."
+                            }
+                        </div>
 
-${
-    !isDone
-    ? `
-        <button
-            class="primary-btn"
-            style="margin-top:14px;"
-            onclick="openAppraisalForm('${employee.id}')"
-        >
-            Mulai Penilaian
-        </button>
-    `
-    : ""
-}
+                        ${
+                            !isDone
+                            ? `
+                                <button
+                                    class="primary-btn"
+                                    style="margin-top:14px;"
+                                    onclick="openAppraisalForm('${employee.id}')"
+                                >
+                                    Mulai Penilaian
+                                </button>
+                            `
+                            : ""
+                        }
 
                     </article>
                 `;
@@ -883,7 +854,6 @@ ${
         }
 
         html += `</section>`;
-
         dashboardContent.innerHTML = html;
 
     } catch (error) {
@@ -896,366 +866,8 @@ ${
     }
 }
 
-    
 /* =====================================
-   EXPORT PENILAIAN KE EXCEL
-===================================== */
-
-// Membuat salinan worksheet dengan format aslinya
-function cloneWorksheet(workbook, sourceSheet, newName) {
-    const targetSheet = workbook.addWorksheet(newName);
-
-    targetSheet.properties = JSON.parse(
-        JSON.stringify(sourceSheet.properties)
-    );
-
-    targetSheet.pageSetup = JSON.parse(
-        JSON.stringify(sourceSheet.pageSetup)
-    );
-
-    targetSheet.views = JSON.parse(
-        JSON.stringify(sourceSheet.views || [])
-    );
-
-    targetSheet.headerFooter = JSON.parse(
-        JSON.stringify(sourceSheet.headerFooter || {})
-    );
-
-    // Salin lebar kolom
-    sourceSheet.columns.forEach((column, index) => {
-        const targetColumn = targetSheet.getColumn(index + 1);
-        targetColumn.width = column.width;
-        targetColumn.hidden = column.hidden;
-    });
-
-    // Salin tinggi baris
-    sourceSheet.eachRow({ includeEmpty: true }, row => {
-        const targetRow = targetSheet.getRow(row.number);
-        targetRow.height = row.height;
-        targetRow.hidden = row.hidden;
-    });
-
-    // Salin merge cells
-    const merges = sourceSheet.model.merges || [];
-    merges.forEach(merge => {
-        targetSheet.mergeCells(merge);
-    });
-
-    // Salin isi dan format sel
-    sourceSheet.eachRow({ includeEmpty: true }, row => {
-        row.eachCell({ includeEmpty: true }, cell => {
-            // Sel gabungan selain sel induk tidak perlu disalin
-            if (cell.isMerged && cell !== cell.master) return;
-
-            const targetCell = targetSheet.getCell(cell.address);
-
-            targetCell.value = cell.value;
-            targetCell.style = JSON.parse(
-                JSON.stringify(cell.style)
-            );
-
-            if (cell.numFmt) {
-                targetCell.numFmt = cell.numFmt;
-            }
-        });
-    });
-
-    return targetSheet;
-}
-
-
-// Mengisi data penilaian ke template
-function fillAppraisalWorksheet(
-    sheet,
-    employee,
-    leaderName,
-    periodName,
-    details
-) {
-    // Identitas karyawan
-    sheet.getCell("D6").value = employee.full_name;
-    sheet.getCell("D7").value = employee.employee_no;
-    sheet.getCell("D8").value = employee.department || "";
-    sheet.getCell("D9").value = employee.position_name || "";
-
-    // Identitas penilai dan periode
-    sheet.getCell("L6").value = leaderName || "";
-    sheet.getCell("L7").value = "";
-    sheet.getCell("L8").value = periodName;
-
-    const developmentRows = [38, 39, 40, 41];
-
-    details.forEach(detail => {
-        const code = detail.field_code;
-        const value =
-            detail.numeric_value !== null
-                ? detail.numeric_value
-                : detail.text_value;
-
-        // Job Description
-        let match = code.match(/^JOBDESC_(\d+)$/);
-        if (match) {
-            const row = 12 + Number(match[1]);
-            sheet.getCell(`J${row}`).value = value;
-            return;
-        }
-
-        // Core Competency
-        match = code.match(/^CORE_(\d+)$/);
-        if (match) {
-            const row = 11 + Number(match[1]);
-            sheet.getCell(`O${row}`).value = value;
-            return;
-        }
-
-        // Functional Competencies
-        match = code.match(/^FUNCTIONAL_(\d+)$/);
-        if (match) {
-            const row = 17 + Number(match[1]);
-            sheet.getCell(`O${row}`).value = value;
-            return;
-        }
-
-        // Evaluasi keseluruhan
-        if (code === "KEUNGGULAN") {
-            sheet.getCell("O28").value = value;
-            return;
-        }
-
-        if (code === "HAL_PERLU_DITINGKATKAN") {
-            sheet.getCell("O31").value = value;
-            return;
-        }
-
-        // Rencana pengembangan
-        match = code.match(/^DEV_(\d+)_(COMPETENCY|METHOD|ABOUT)$/);
-        if (match) {
-            const index = Number(match[1]) - 1;
-            const field = match[2];
-
-            if (index < 0 || index >= developmentRows.length) return;
-
-            const row = developmentRows[index];
-
-            const column = {
-                COMPETENCY: "O",
-                METHOD: "R",
-                ABOUT: "U"
-            }[field];
-
-            sheet.getCell(`${column}${row}`).value = value;
-        }
-    });
-}
-
-
-// Proses ekspor seluruh penilaian yang sudah selesai
-async function exportAppraisalsToExcel() {
-    const button = document.getElementById("btnExportExcel");
-
-    try {
-        if (!currentPeriod) {
-            throw new Error("Periode penilaian tidak ditemukan.");
-        }
-
-        if (button) {
-            button.disabled = true;
-            button.textContent = "Sedang menyiapkan Excel...";
-        }
-
-        // 1. Ambil penilaian yang sudah selesai
-        const { data: appraisals, error: appraisalError } =
-            await supabaseClient
-                .from("appraisal_header")
-                .select("id, employee_id, leader_user_id, submitted_at")
-                .eq("period_id", currentPeriod.id)
-                .eq("status", "selesai");
-
-        if (appraisalError) throw appraisalError;
-
-        if (!appraisals || appraisals.length === 0) {
-            throw new Error("Belum ada penilaian yang selesai.");
-        }
-
-        const appraisalIds = appraisals.map(item => item.id);
-        const employeeIds = [
-            ...new Set(appraisals.map(item => item.employee_id))
-        ];
-        const leaderIds = [
-            ...new Set(appraisals.map(item => item.leader_user_id))
-        ];
-
-        // 2. Ambil data karyawan
-        const { data: employees, error: employeeError } =
-            await supabaseClient
-                .from("employees")
-                .select(`
-                    id,
-                    employee_no,
-                    full_name,
-                    job_level,
-                    department,
-                    section,
-                    position_name
-                `)
-                .in("id", employeeIds);
-
-        if (employeeError) throw employeeError;
-
-        // 3. Ambil detail penilaian
-        const { data: details, error: detailError } =
-            await supabaseClient
-                .from("appraisal_details")
-                .select(`
-                    appraisal_id,
-                    field_code,
-                    numeric_value,
-                    text_value
-                `)
-                .in("appraisal_id", appraisalIds);
-
-        if (detailError) throw detailError;
-
-        // 4. Ambil nama Leader
-        const { data: leaders, error: leaderError } =
-            await supabaseClient
-                .from("profiles")
-                .select("id, full_name")
-                .in("id", leaderIds);
-
-        if (leaderError) throw leaderError;
-
-        // 5. Ambil file template Excel asli
-        const templateUrl =
-            "./assets/Form_Penilaian_Template_Kosong.xlsx";
-
-        const response = await fetch(templateUrl);
-
-        if (!response.ok) {
-            throw new Error(
-                "File template Excel tidak ditemukan. Periksa folder assets."
-            );
-        }
-
-        const arrayBuffer = await response.arrayBuffer();
-
-        const workbook = new ExcelJS.Workbook();
-        await workbook.xlsx.load(arrayBuffer);
-
-        // Pastikan Excel menghitung ulang formula saat dibuka
-        workbook.calcProperties.fullCalcOnLoad = true;
-        workbook.calcProperties.forceFullCalc = true;
-
-        // 6. Buat satu worksheet untuk setiap karyawan
-        for (const appraisal of appraisals) {
-            const employee = employees.find(
-                item => item.id === appraisal.employee_id
-            );
-
-            if (!employee) continue;
-
-            const sourceSheet = workbook.getWorksheet(
-                employee.job_level
-            );
-
-            if (!sourceSheet) {
-                throw new Error(
-                    "Template untuk level " +
-                    employee.job_level +
-                    " tidak ditemukan."
-                );
-            }
-
-            const leader = leaders.find(
-                item => item.id === appraisal.leader_user_id
-            );
-
-            const sheetName = (
-                employee.employee_no + "-" + employee.full_name
-            )
-                .replace(/[\\/*?:[\]]/g, "")
-                .substring(0, 31);
-
-            const newSheet = cloneWorksheet(
-                workbook,
-                sourceSheet,
-                sheetName
-            );
-
-            const employeeDetails = details.filter(
-                item => item.appraisal_id === appraisal.id
-            );
-
-            fillAppraisalWorksheet(
-                newSheet,
-                employee,
-                leader?.full_name || "",
-                currentPeriod.period_name,
-                employeeDetails
-            );
-        }
-
-        // 7. Hapus lima worksheet template kosong
-        const templateNames = [
-            "TEAM MEMBER",
-            "TEAM LEADER",
-            "STAFF B",
-            "STAFF A GROUP LEADER",
-            "KOORDINATOR SPV"
-        ];
-
-        templateNames.forEach(name => {
-            const sheet = workbook.getWorksheet(name);
-
-            if (sheet) {
-                workbook.removeWorksheet(sheet.id);
-            }
-        });
-
-        // 8. Unduh file Excel
-        const buffer = await workbook.xlsx.writeBuffer();
-
-        const blob = new Blob([buffer], {
-            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        });
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download =
-            "Hasil_Penilaian_PGA_" +
-            currentPeriod.period_name.replace(/\s+/g, "_") +
-            ".xlsx";
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        URL.revokeObjectURL(url);
-
-        alert(
-            "Export berhasil. Jumlah penilaian: " +
-            appraisals.length +
-            " karyawan."
-        );
-
-    } catch (error) {
-        console.error("Export Excel:", error);
-        alert("Gagal export Excel:\n" + error.message);
-
-    } finally {
-        if (button) {
-            button.disabled = false;
-            button.textContent = "Export Excel";
-        }
-    }
-}
-
-
-    
-/* =====================================
-   LOAD DASHBOARD ADMIN
+   DASHBOARD ADMIN PGA
 ===================================== */
 
 async function loadAdminDashboard() {
@@ -1263,7 +875,7 @@ async function loadAdminDashboard() {
         '<div class="loading">Mengambil data Admin PGA...</div>';
 
     try {
-        // Ambil periode aktif
+        // 1. Ambil periode aktif
         const { data: periods, error: periodError } =
             await supabaseClient
                 .from("appraisal_periods")
@@ -1275,15 +887,18 @@ async function loadAdminDashboard() {
         if (periodError) throw periodError;
 
         if (!periods || periods.length === 0) {
-            dashboardContent.innerHTML =
-                '<div class="empty-state">Belum ada periode penilaian aktif.</div>';
+            dashboardContent.innerHTML = `
+                <div class="empty-state">
+                    Belum ada periode penilaian aktif.
+                </div>
+            `;
             return;
         }
 
         const period = periods[0];
         currentPeriod = period;
 
-        // Ambil seluruh karyawan aktif
+        // 2. Ambil seluruh karyawan aktif
         const { data: employees, error: employeeError } =
             await supabaseClient
                 .from("employees")
@@ -1300,7 +915,7 @@ async function loadAdminDashboard() {
 
         if (employeeError) throw employeeError;
 
-        // Ambil status penilaian pada periode aktif
+        // 3. Ambil status penilaian
         const { data: appraisals, error: appraisalError } =
             await supabaseClient
                 .from("appraisal_header")
@@ -1310,49 +925,82 @@ async function loadAdminDashboard() {
         if (appraisalError) throw appraisalError;
 
         const appraisalMap = {};
+
         (appraisals || []).forEach(item => {
             appraisalMap[item.employee_id] = item;
         });
 
-        const completed = employees.filter(
-            employee => appraisalMap[employee.id]?.status === "selesai"
+        const completed = (employees || []).filter(
+            employee =>
+                appraisalMap[employee.id]?.status === "selesai"
         ).length;
 
-        const pending = employees.length - completed;
+        const pending = (employees || []).length - completed;
 
+        // 4. Tampilkan dashboard
         let html = `
             <section class="period-card">
                 <div class="period-label">PERIODE PENILAIAN AKTIF</div>
                 <div class="period-name">
                     ${escapeHTML(period.period_name)}
                 </div>
+                <div class="period-date">
+                    ${new Date(period.start_date + "T00:00:00").toLocaleDateString("id-ID")}
+                    –
+                    ${new Date(period.end_date + "T00:00:00").toLocaleDateString("id-ID")}
+                </div>
             </section>
 
             <section class="summary-grid">
                 <div class="summary-card">
-                    <div class="summary-number">${employees.length}</div>
+                    <div class="summary-number">
+                        ${(employees || []).length}
+                    </div>
                     <div class="summary-label">Total Karyawan</div>
                 </div>
+
                 <div class="summary-card">
-                    <div class="summary-number number-green">${completed}</div>
+                    <div class="summary-number number-green">
+                        ${completed}
+                    </div>
                     <div class="summary-label">Selesai Dinilai</div>
                 </div>
+
                 <div class="summary-card">
-                    <div class="summary-number number-orange">${pending}</div>
+                    <div class="summary-number number-orange">
+                        ${pending}
+                    </div>
                     <div class="summary-label">Belum Dinilai</div>
                 </div>
             </section>
+
             <div class="export-toolbar">
-                <button id="btnExportExcel" class="btn-primary" type="button">
-                    Export Excel
+                <div style="font-weight:bold; margin-bottom:8px;">
+                    Data Hasil Penilaian
+                </div>
+
+                <div style="font-size:12px; color:#64748b; margin-bottom:14px;">
+                    Unduh seluruh jawaban penilaian yang sudah selesai
+                    pada periode aktif dalam format Excel data mentah.
+                </div>
+
+                <button
+                    id="btnExportExcel"
+                    class="primary-btn"
+                    type="button"
+                >
+                    Download Data Mentah (.xlsx)
                 </button>
             </div>
 
-            <div class="section-title">Monitoring Penilaian Karyawan</div>
+            <div class="section-title">
+                Monitoring Penilaian Karyawan
+            </div>
+
             <section class="employee-list">
         `;
 
-        if (employees.length === 0) {
+        if (!employees || employees.length === 0) {
             html += `
                 <div class="empty-state">
                     Belum ada karyawan aktif.
@@ -1368,12 +1016,14 @@ async function loadAdminDashboard() {
                         <div class="employee-name">
                             ${escapeHTML(employee.full_name)}
                         </div>
+
                         <div class="employee-meta">
                             NIK: ${escapeHTML(employee.employee_no)}<br>
                             Level: ${escapeHTML(employee.job_level)}<br>
                             Departemen: ${escapeHTML(employee.department || "-")}<br>
                             Section: ${escapeHTML(employee.section || "-")}
                         </div>
+
                         <span class="status ${
                             isDone ? "status-done" : "status-pending"
                         }">
@@ -1385,12 +1035,17 @@ async function loadAdminDashboard() {
         }
 
         html += "</section>";
+
         dashboardContent.innerHTML = html;
+
         const exportButton = document.getElementById("btnExportExcel");
 
-if (exportButton) {
-    exportButton.addEventListener("click", exportAppraisalsToExcel);
-}
+        if (exportButton) {
+            exportButton.addEventListener(
+                "click",
+                exportRawAppraisalData
+            );
+        }
 
     } catch (error) {
         dashboardContent.innerHTML = `
@@ -1402,131 +1057,16 @@ if (exportButton) {
     }
 }
 
-    /* =====================================
-   EXPORT HASIL PENILAIAN KE EXCEL
+/* =====================================
+   DOWNLOAD DATA MENTAH EXCEL
 ===================================== */
 
-// Menyalin worksheet template beserta format dan rumusnya
-function cloneWorksheet(source, targetName, workbook) {
-    const target = workbook.addWorksheet(targetName);
-
-    target.properties = { ...source.properties };
-    target.pageSetup = { ...source.pageSetup };
-    target.pageMargins = { ...source.pageMargins };
-    target.views = JSON.parse(JSON.stringify(source.views || []));
-
-    source.columns.forEach((column, index) => {
-        target.getColumn(index + 1).width = column.width;
-        target.getColumn(index + 1).hidden = column.hidden;
-    });
-
-    source.eachRow({ includeEmpty: true }, (sourceRow, rowNumber) => {
-        const targetRow = target.getRow(rowNumber);
-        targetRow.height = sourceRow.height;
-        targetRow.hidden = sourceRow.hidden;
-
-        sourceRow.eachCell({ includeEmpty: true }, (sourceCell, colNumber) => {
-            const targetCell = targetRow.getCell(colNumber);
-
-            targetCell.value = sourceCell.value;
-
-            if (sourceCell.style) {
-                targetCell.style = JSON.parse(
-                    JSON.stringify(sourceCell.style)
-                );
-            }
-
-            if (sourceCell.numFmt) {
-                targetCell.numFmt = sourceCell.numFmt;
-            }
-        });
-    });
-
-    Object.keys(source._merges || {}).forEach(range => {
-        target.mergeCells(range);
-    });
-
-    return target;
-}
-
-
-// Mengisi data satu karyawan ke worksheet
-function fillEmployeeSheet(sheet, employee, leaderName, periodName, details) {
-    // Identitas karyawan
-    sheet.getCell("D6").value = employee.full_name || "";
-    sheet.getCell("D7").value = employee.employee_no || "";
-    sheet.getCell("D8").value = employee.department || "";
-    sheet.getCell("D9").value = employee.position_name || "";
-
-    // Identitas penilai
-    sheet.getCell("L6").value = leaderName || "";
-    sheet.getCell("L7").value = "";
-    sheet.getCell("L8").value = periodName || "";
-
-    details.forEach(item => {
-        const code = item.field_code;
-        const value = item.numeric_value ?? item.text_value ?? null;
-
-        // A. Job Description
-        const jobdescMatch = code.match(/^JOBDESC_(\d+)$/);
-        if (jobdescMatch) {
-            const row = 12 + Number(jobdescMatch[1]);
-            sheet.getCell(`J${row}`).value = value;
-            return;
-        }
-
-        // B. Core Competency
-        const coreMatch = code.match(/^CORE_(\d+)$/);
-        if (coreMatch) {
-            const row = 11 + Number(coreMatch[1]);
-            sheet.getCell(`O${row}`).value = value;
-            return;
-        }
-
-        // C. Functional Competencies
-        const functionalMatch = code.match(/^FUNCTIONAL_(\d+)$/);
-        if (functionalMatch) {
-            const row = 17 + Number(functionalMatch[1]);
-            sheet.getCell(`O${row}`).value = value;
-            return;
-        }
-
-        // D. Evaluasi Keseluruhan
-        if (code === "KEUNGGULAN") {
-            sheet.getCell("O28").value = value;
-            return;
-        }
-
-        if (code === "HAL_PERLU_DITINGKATKAN") {
-            sheet.getCell("O31").value = value;
-            return;
-        }
-
-        // E. Rencana Pengembangan
-        const devMatch = code.match(/^DEV_(\d+)_(COMPETENCY|METHOD|ABOUT)$/);
-
-        if (devMatch) {
-            const row = 37 + Number(devMatch[1]);
-            const columnMap = {
-                COMPETENCY: "O",
-                METHOD: "R",
-                ABOUT: "U"
-            };
-
-            const column = columnMap[devMatch[2]];
-            sheet.getCell(`${column}${row}`).value = value;
-        }
-    });
-}
-
-
-// Proses ekspor seluruh penilaian selesai
-async function exportAppraisalsToExcel() {
+async function exportRawAppraisalData() {
     const button = document.getElementById("btnExportExcel");
 
     try {
         if (!currentPeriod) {
-            throw new Error("Periode penilaian aktif tidak ditemukan.");
+            throw new Error("Periode penilaian tidak ditemukan.");
         }
 
         if (typeof ExcelJS === "undefined") {
@@ -1534,31 +1074,43 @@ async function exportAppraisalsToExcel() {
         }
 
         button.disabled = true;
-        button.textContent = "Menyiapkan Excel...";
+        button.textContent = "Sedang menyiapkan data...";
 
         // 1. Ambil penilaian yang sudah selesai
         const { data: appraisals, error: appraisalError } =
             await supabaseClient
                 .from("appraisal_header")
-                .select("id, employee_id, leader_user_id, submitted_at")
+                .select(`
+                    id,
+                    employee_id,
+                    leader_user_id,
+                    submitted_at
+                `)
                 .eq("period_id", currentPeriod.id)
-                .eq("status", "selesai");
+                .eq("status", "selesai")
+                .order("submitted_at");
 
         if (appraisalError) throw appraisalError;
 
         if (!appraisals || appraisals.length === 0) {
-            throw new Error("Belum ada penilaian selesai untuk diekspor.");
+            throw new Error(
+                "Belum ada penilaian selesai pada periode ini."
+            );
         }
-
-        const employeeIds = [...new Set(
-            appraisals.map(item => item.employee_id)
-        )];
 
         const appraisalIds = appraisals.map(item => item.id);
 
-        const leaderIds = [...new Set(
-            appraisals.map(item => item.leader_user_id).filter(Boolean)
-        )];
+        const employeeIds = [
+            ...new Set(appraisals.map(item => item.employee_id))
+        ];
+
+        const leaderIds = [
+            ...new Set(
+                appraisals
+                    .map(item => item.leader_user_id)
+                    .filter(Boolean)
+            )
+        ];
 
         // 2. Ambil data karyawan
         const { data: employees, error: employeeError } =
@@ -1583,13 +1135,22 @@ async function exportAppraisalsToExcel() {
                 .from("appraisal_details")
                 .select(`
                     appraisal_id,
+                    section_code,
                     field_code,
+                    field_label,
                     numeric_value,
                     text_value
                 `)
-                .in("appraisal_id", appraisalIds);
+                .in("appraisal_id", appraisalIds)
+                .order("field_code");
 
         if (detailError) throw detailError;
+
+        if (!details || details.length === 0) {
+            throw new Error(
+                "Detail jawaban penilaian tidak ditemukan."
+            );
+        }
 
         // 4. Ambil nama Leader
         let profiles = [];
@@ -1602,158 +1163,145 @@ async function exportAppraisalsToExcel() {
                     .in("id", leaderIds);
 
             if (profileError) throw profileError;
+
             profiles = data || [];
         }
 
-        // 5. Baca file template Excel asli
-        const templateUrl =
-            "./assets/Form_Penilaian_Template_Kosong.xlsx";
+        // 5. Siapkan lookup data
+        const employeeMap = new Map(
+            (employees || []).map(item => [item.id, item])
+        );
 
-        const response = await fetch(templateUrl);
+        const leaderMap = new Map(
+            profiles.map(item => [item.id, item])
+        );
 
-        if (!response.ok) {
-            throw new Error(
-                "File template Excel tidak ditemukan. Periksa folder assets."
-            );
-        }
+        const appraisalMap = new Map(
+            appraisals.map(item => [item.id, item])
+        );
 
-        const templateBuffer = await response.arrayBuffer();
+        // 6. Buat workbook baru
+        const workbook = new ExcelJS.Workbook();
 
-// Buka file Excel menggunakan JSZip
-const zip = await JSZip.loadAsync(templateBuffer);
+        workbook.creator = "PGA Appraisal";
+        workbook.subject = "Data Mentah Hasil Penilaian PGA";
+        workbook.title = "Data Penilaian " + currentPeriod.period_name;
+        workbook.created = new Date();
 
-// Simpan gambar logo dari template
-const logoBase64 = await zip
-    .file("xl/media/image1.png")
-    .async("base64");
+        const worksheet = workbook.addWorksheet("DATA MENTAH");
 
-// Lepaskan objek gambar sementara agar ExcelJS
-// dapat membaca worksheet tanpa error anchors
-for (let i = 1; i <= 5; i++) {
-    const sheetPath = `xl/worksheets/sheet${i}.xml`;
-
-    const sheetFile = zip.file(sheetPath);
-
-    if (sheetFile) {
-        let xml = await sheetFile.async("string");
-
-        xml = xml.replace(/<drawing\b[^>]*\/>/g, "");
-
-        zip.file(sheetPath, xml);
-    }
-
-    zip.remove(`xl/worksheets/_rels/sheet${i}.xml.rels`);
-    zip.remove(`xl/drawings/drawing${i}.xml`);
-    zip.remove(`xl/drawings/_rels/drawing${i}.xml.rels`);
-}
-
-// Bersihkan referensi drawing dari daftar komponen Excel
-let contentTypes = await zip
-    .file("[Content_Types].xml")
-    .async("string");
-
-contentTypes = contentTypes.replace(
-    /<Override[^>]*PartName="\/xl\/drawings\/drawing\d+\.xml"[^>]*\/>/g,
-    ""
-);
-
-zip.file("[Content_Types].xml", contentTypes);
-
-// Buat file Excel sementara tanpa objek gambar
-const cleanBuffer = await zip.generateAsync({
-    type: "arraybuffer"
-});
-
-// Baca menggunakan ExcelJS
-const workbook = new ExcelJS.Workbook();
-
-await workbook.xlsx.load(cleanBuffer);
-
-        // 6. Buat worksheet untuk setiap karyawan
-        for (const appraisal of appraisals) {
-            const employee = employees.find(
-                item => item.id === appraisal.employee_id
-            );
-
-            if (!employee) continue;
-
-            const sourceSheet = workbook.getWorksheet(employee.job_level);
-
-            if (!sourceSheet) {
-                throw new Error(
-                    "Sheet template untuk level " +
-                    employee.job_level +
-                    " tidak ditemukan."
-                );
-            }
-
-            const leader = profiles.find(
-                item => item.id === appraisal.leader_user_id
-            );
-
-            const employeeDetails = details.filter(
-                item => item.appraisal_id === appraisal.id
-            );
-
-            let sheetName = employee.full_name
-                .replace(/[\\/*?:[\]]/g, "")
-                .substring(0, 25);
-
-            if (!sheetName) {
-                sheetName = employee.employee_no;
-            }
-
-            // Tambahkan NIK agar nama sheet tidak duplikat
-            sheetName = `${sheetName}_${employee.employee_no}`
-                .substring(0, 31);
-
-            const outputSheet = cloneWorksheet(
-                sourceSheet,
-                sheetName,
-                workbook
-            );
-
-            const logoId = workbook.addImage({
-    base64: "data:image/png;base64," + logoBase64,
-    extension: "png"
-});
-
-outputSheet.addImage(logoId, {
-    tl: { col: 1.07, row: 1.15 },
-    ext: { width: 154.3, height: 47.1 }
-});
-
-            fillEmployeeSheet(
-                outputSheet,
-                employee,
-                leader?.full_name || "",
-                currentPeriod.period_name,
-                employeeDetails
-            );
-        }
-
-        // 7. Hapus lima sheet template kosong
-        const templateSheetNames = [
-            "TEAM MEMBER",
-            "TEAM LEADER",
-            "STAFF B",
-            "STAFF A GROUP LEADER",
-            "KOORDINATOR SPV"
+        // 7. Susun kolom data
+        worksheet.columns = [
+            { header: "APPRAISAL_ID", key: "appraisal_id", width: 38 },
+            { header: "PERIOD_ID", key: "period_id", width: 38 },
+            { header: "PERIOD_NAME", key: "period_name", width: 22 },
+            { header: "SUBMITTED_AT", key: "submitted_at", width: 24 },
+            { header: "EMPLOYEE_ID", key: "employee_id", width: 38 },
+            { header: "EMPLOYEE_NO", key: "employee_no", width: 16 },
+            { header: "EMPLOYEE_NAME", key: "employee_name", width: 28 },
+            { header: "JOB_LEVEL", key: "job_level", width: 28 },
+            { header: "DEPARTMENT", key: "department", width: 22 },
+            { header: "SECTION", key: "section", width: 22 },
+            { header: "POSITION_NAME", key: "position_name", width: 24 },
+            { header: "LEADER_USER_ID", key: "leader_user_id", width: 38 },
+            { header: "LEADER_NAME", key: "leader_name", width: 26 },
+            { header: "SECTION_CODE", key: "section_code", width: 18 },
+            { header: "FIELD_CODE", key: "field_code", width: 28 },
+            { header: "FIELD_LABEL", key: "field_label", width: 75 },
+            { header: "NUMERIC_VALUE", key: "numeric_value", width: 18 },
+            { header: "TEXT_VALUE", key: "text_value", width: 55 }
         ];
 
-        templateSheetNames.forEach(name => {
-            const sheet = workbook.getWorksheet(name);
+        // 8. Masukkan satu baris untuk setiap indikator
+        details.forEach(detail => {
+            const appraisal = appraisalMap.get(detail.appraisal_id);
 
-            if (sheet) {
-                workbook.removeWorksheet(sheet.id);
+            if (!appraisal) return;
+
+            const employee = employeeMap.get(appraisal.employee_id);
+
+            if (!employee) return;
+
+            const leader = leaderMap.get(appraisal.leader_user_id);
+
+            worksheet.addRow({
+                appraisal_id: appraisal.id,
+                period_id: currentPeriod.id,
+                period_name: currentPeriod.period_name,
+                submitted_at: appraisal.submitted_at || "",
+                employee_id: employee.id,
+                employee_no: employee.employee_no || "",
+                employee_name: employee.full_name || "",
+                job_level: employee.job_level || "",
+                department: employee.department || "",
+                section: employee.section || "",
+                position_name: employee.position_name || "",
+                leader_user_id: appraisal.leader_user_id || "",
+                leader_name: leader?.full_name || "",
+                section_code: detail.section_code || "",
+                field_code: detail.field_code || "",
+                field_label: detail.field_label || "",
+                numeric_value: detail.numeric_value,
+                text_value: detail.text_value || ""
+            });
+        });
+
+        // 9. Format header
+        const headerRow = worksheet.getRow(1);
+
+        headerRow.height = 30;
+        headerRow.font = {
+            bold: true,
+            color: { argb: "FFFFFFFF" },
+            size: 10
+        };
+
+        headerRow.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FF172554" }
+        };
+
+        headerRow.alignment = {
+            vertical: "middle",
+            horizontal: "center",
+            wrapText: true
+        };
+
+        // 10. Format isi data
+        worksheet.eachRow((row, rowNumber) => {
+            if (rowNumber > 1) {
+                row.alignment = {
+                    vertical: "top",
+                    wrapText: true
+                };
+
+                if (rowNumber % 2 === 0) {
+                    row.eachCell(cell => {
+                        cell.fill = {
+                            type: "pattern",
+                            pattern: "solid",
+                            fgColor: { argb: "FFF1F5F9" }
+                        };
+                    });
+                }
             }
         });
 
-        // Minta Excel menghitung ulang seluruh formula saat dibuka
-        workbook.calcProperties.fullCalcOnLoad = true;
-        workbook.calcProperties.forceFullCalc = true;
+        // 11. Pengaturan worksheet
+        worksheet.views = [
+            {
+                state: "frozen",
+                ySplit: 1
+            }
+        ];
 
-        // 8. Buat dan unduh file Excel
+        worksheet.autoFilter = {
+            from: "A1",
+            to: "R1"
+        };
+
+        // 12. Buat file dan unduh
         const outputBuffer = await workbook.xlsx.writeBuffer();
 
         const blob = new Blob(
@@ -1768,31 +1316,39 @@ outputSheet.addImage(logoId, {
 
         link.href = downloadUrl;
         link.download =
-            `Hasil_Penilaian_PGA_${currentPeriod.period_name.replace(/\s+/g, "_")}.xlsx`;
+            "DATA_MENTAH_PGA_" +
+            currentPeriod.period_name.replace(/\s+/g, "_") +
+            ".xlsx";
 
         document.body.appendChild(link);
         link.click();
         link.remove();
 
-        URL.revokeObjectURL(downloadUrl);
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
 
         alert(
-            `Export berhasil.\n${appraisals.length} penilaian selesai telah dimasukkan ke Excel.`
+            "Download data mentah berhasil.\n\n" +
+            "Periode: " + currentPeriod.period_name + "\n" +
+            "Jumlah karyawan: " + employeeIds.length + "\n" +
+            "Jumlah indikator: " + worksheet.rowCount - 1
         );
 
     } catch (error) {
-        console.error("Export Excel error:", error);
-        alert("Gagal melakukan export Excel:\n" + error.message);
+        console.error("Download Data Mentah:", error);
+
+        alert(
+            "Gagal mengunduh data mentah:\n" +
+            error.message
+        );
 
     } finally {
         if (button) {
             button.disabled = false;
-            button.textContent = "Export Excel";
+            button.textContent = "Download Data Mentah (.xlsx)";
         }
     }
 }
 
-    
 /* =====================================
    FORM PENILAIAN DINAMIS
 ===================================== */
@@ -1813,7 +1369,9 @@ async function openAppraisalForm(employeeId) {
     formPage.classList.remove("hidden");
 
     formPage.innerHTML = `
-        <div class="loading">Mengambil template penilaian...</div>
+        <div class="loading">
+            Mengambil template penilaian...
+        </div>
     `;
 
     try {
@@ -1843,7 +1401,13 @@ async function openAppraisalForm(employeeId) {
         const { data: sections, error: sectionError } =
             await supabaseClient
                 .from("appraisal_template_sections")
-                .select("id, section_code, section_name, section_type, display_order")
+                .select(`
+                    id,
+                    section_code,
+                    section_name,
+                    section_type,
+                    display_order
+                `)
                 .eq("template_id", template.id)
                 .order("display_order");
 
@@ -2098,6 +1662,36 @@ async function submitDynamicAppraisal(event) {
     button.textContent = "Mengirim...";
 
     try {
+        // Ambil template aktif karyawan
+        const { data: templates, error: templateError } =
+            await supabaseClient
+                .from("appraisal_templates")
+                .select("id")
+                .eq("job_level", selectedEmployee.job_level)
+                .eq("is_active", true)
+                .order("version", { ascending: false })
+                .limit(1);
+
+        if (templateError) throw templateError;
+
+        if (!templates || templates.length === 0) {
+            throw new Error("Template penilaian tidak ditemukan.");
+        }
+
+        const templateId = templates[0].id;
+
+        // Ambil section
+        const { data: sections, error: sectionError } =
+            await supabaseClient
+                .from("appraisal_template_sections")
+                .select("id")
+                .eq("template_id", templateId);
+
+        if (sectionError) throw sectionError;
+
+        const sectionIds = sections.map(item => item.id);
+
+        // Ambil field
         const { data: fields, error: fieldError } =
             await supabaseClient
                 .from("appraisal_template_fields")
@@ -2106,26 +1700,7 @@ async function submitDynamicAppraisal(event) {
                     input_type,
                     is_required
                 `)
-                .in(
-                    "section_id",
-                    (
-                        await supabaseClient
-                            .from("appraisal_template_sections")
-                            .select("id")
-                            .eq(
-                                "template_id",
-                                (
-                                    await supabaseClient
-                                        .from("appraisal_templates")
-                                        .select("id")
-                                        .eq("job_level", selectedEmployee.job_level)
-                                        .eq("is_active", true)
-                                        .order("version", { ascending: false })
-                                        .limit(1)
-                                ).data[0].id
-                            )
-                    ).data.map(item => item.id)
-                );
+                .in("section_id", sectionIds);
 
         if (fieldError) throw fieldError;
 
@@ -2133,7 +1708,7 @@ async function submitDynamicAppraisal(event) {
             const element = form.elements.namedItem(field.field_code);
 
             if (field.input_type === "rating") {
-                const value = element.value;
+                const value = element ? element.value : "";
 
                 return {
                     field_code: field.field_code,
@@ -2146,9 +1721,9 @@ async function submitDynamicAppraisal(event) {
                 return {
                     field_code: field.field_code,
                     numeric_value:
-                        element.value === ""
-                            ? null
-                            : Number(element.value),
+                        element && element.value !== ""
+                            ? Number(element.value)
+                            : null,
                     text_value: null
                 };
             }
@@ -2156,10 +1731,14 @@ async function submitDynamicAppraisal(event) {
             return {
                 field_code: field.field_code,
                 numeric_value: null,
-                text_value: element.value.trim() || null
+                text_value:
+                    element && element.value.trim()
+                        ? element.value.trim()
+                        : null
             };
         });
 
+        // Kirim ke RPC Supabase
         const { data, error } = await supabaseClient.rpc(
             "submit_appraisal",
             {
@@ -2191,7 +1770,6 @@ async function submitDynamicAppraisal(event) {
         button.textContent = "Kirim Penilaian";
     }
 }
-
 
 /* =====================================
    LOGIN
@@ -2245,6 +1823,10 @@ logoutButton.addEventListener("click", async () => {
     }
 
     currentUser = null;
+    currentPeriod = null;
+    currentEmployees = [];
+    selectedEmployee = null;
+
     showLogin();
 });
 
@@ -2273,8 +1855,6 @@ async function initialize() {
 
 initialize();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
 </body>
 </html>
