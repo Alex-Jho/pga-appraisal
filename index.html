@@ -1,161 +1,379 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - PGA Appraisal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PGA Appraisal</title>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<style>
+* { box-sizing: border-box; }
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            color: #1e293b;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
 
-        .container {
-            width: 100%;
-            max-width: 420px;
-            background: white;
-            padding: 35px;
-            border-radius: 16px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.07);
-        }
+button, input { font: inherit; }
 
-        .logo {
-            width: 60px;
-            height: 60px;
-            margin: 0 auto 20px;
-            border-radius: 15px;
-            background: #2563eb;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 23px;
-            font-weight: bold;
-        }
+.hidden { display: none !important; }
 
-        h1 {
-            text-align: center;
-            margin: 0 0 8px;
-            font-size: 25px;
-        }
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
 
-        .subtitle {
-            text-align: center;
-            color: #64748b;
-            font-size: 14px;
-            margin-bottom: 28px;
-        }
+.login-card {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.07);
+}
 
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: bold;
-            margin-bottom: 7px;
-        }
+.logo {
+    width: 58px;
+    height: 58px;
+    background: #2563eb;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 22px;
+    margin: 0 auto 18px;
+}
 
-        input {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
-            margin-bottom: 18px;
-        }
+.login-card h1 {
+    text-align: center;
+    margin: 0;
+    font-size: 25px;
+}
 
-        input:focus {
-            outline: none;
-            border-color: #2563eb;
-        }
+.login-subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin: 9px 0 28px;
+}
 
-        button {
-            width: 100%;
-            padding: 13px;
-            border: none;
-            border-radius: 8px;
-            background: #2563eb;
-            color: white;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
 
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
 
-        .message {
-            margin-top: 18px;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            line-height: 1.5;
-            display: none;
-        }
+input:focus {
+    outline: none;
+    border-color: #2563eb;
+}
 
-        .error {
-            display: block;
-            background: #fef2f2;
-            color: #b91c1c;
-        }
+.primary-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-        .success {
-            display: block;
-            background: #f0fdf4;
-            color: #166534;
-        }
+.primary-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
 
-        .account {
-            display: none;
-            text-align: center;
-        }
+.message {
+    display: none;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
 
-        .account h2 {
-            font-size: 20px;
-        }
+.message.error {
+    display: block;
+    background: #fef2f2;
+    color: #b91c1c;
+}
 
-        .account p {
-            color: #64748b;
-            line-height: 1.6;
-        }
+.message.success {
+    display: block;
+    background: #f0fdf4;
+    color: #166534;
+}
 
-        .logout {
-            background: #dc2626;
-            margin-top: 20px;
-        }
+/* HEADER */
 
-        footer {
-            text-align: center;
-            margin-top: 28px;
-            color: #94a3b8;
-            font-size: 12px;
-        }
-    </style>
+.topbar {
+    background: #172554;
+    color: white;
+    padding: 17px 24px;
+}
+
+.topbar-inner {
+    max-width: 1100px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: .5px;
+}
+
+.brand-subtitle {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 4px;
+}
+
+.logout-btn {
+    border: 1px solid #64748b;
+    background: transparent;
+    color: white;
+    padding: 9px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+/* MAIN */
+
+.main {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px 40px;
+}
+
+.welcome {
+    margin-bottom: 24px;
+}
+
+.welcome h1 {
+    margin: 0 0 7px;
+    font-size: 25px;
+}
+
+.welcome p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* PERIOD */
+
+.period-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 20px;
+}
+
+.period-label {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: .7px;
+}
+
+.period-name {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 9px 0 5px;
+}
+
+.period-date {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* SUMMARY */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.summary-card {
+    background: white;
+    padding: 19px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.summary-number {
+    font-size: 29px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.summary-label {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.number-green { color: #15803d; }
+.number-orange { color: #b45309; }
+
+/* EMPLOYEE LIST */
+
+.section-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.employee-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.employee-card {
+    background: white;
+    padding: 19px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.employee-name {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.employee-meta {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-top: 13px;
+}
+
+.status-done {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.status-pending {
+    color: #b45309;
+    background: #fef3c7;
+}
+
+.employee-note {
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 9px;
+}
+
+.loading {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.empty-state {
+    background: white;
+    border: 1px solid #e2e8f0;
+    padding: 25px;
+    border-radius: 10px;
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 35px;
+}
+
+@media (max-width: 650px) {
+    .summary-grid {
+        gap: 8px;
+    }
+
+    .summary-card {
+        padding: 13px;
+    }
+
+    .summary-number {
+        font-size: 24px;
+    }
+
+    .summary-label {
+        font-size: 10px;
+    }
+
+    .employee-list {
+        grid-template-columns: 1fr;
+    }
+
+    .main {
+        margin-top: 22px;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .welcome h1 {
+        font-size: 22px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="container">
+<!-- LOGIN -->
+<div id="loginPage" class="login-wrapper">
+    <div class="login-card">
+        <div class="logo">PGA</div>
 
-    <div class="logo">PGA</div>
-
-    <div id="loginPanel">
         <h1>PGA Appraisal</h1>
-        <div class="subtitle">Silakan login untuk melanjutkan</div>
+        <div class="login-subtitle">
+            Sistem Penilaian Kinerja Karyawan
+        </div>
 
         <form id="loginForm">
             <label>Email</label>
@@ -174,147 +392,163 @@
                 required
             >
 
-            <button type="submit" id="loginButton">
+            <button type="submit" class="primary-btn" id="loginButton">
                 Login
             </button>
         </form>
-    </div>
 
-    <div id="accountPanel" class="account">
-        <div id="employeeTest" style="
-            display:none;
-            margin-top:20px;
-            padding:15px;
-            background:#f8fafc;
-            border-radius:10px;
-            text-align:left;
-        ">
-            <b>Data Karyawan</b>
-            <div id="employeeList" style="margin-top:12px;font-size:13px;"></div>
+        <div id="loginMessage" class="message"></div>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardPage" class="hidden">
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div>
+                <div class="brand">PGA APPRAISAL</div>
+                <div class="brand-subtitle">
+                    Employee Performance Management
+                </div>
+            </div>
+
+            <button class="logout-btn" id="logoutButton">
+                Logout
+            </button>
         </div>
-        <h2>Login Berhasil</h2>
-        <p id="accountInfo"></p>
-        <button class="logout" id="logoutButton">
-            Logout
-        </button>
-    </div>
+    </header>
 
-    <div id="message" class="message"></div>
+    <main class="main">
 
-    <footer>
-        Internal Employee Performance Appraisal
-    </footer>
+        <div class="welcome">
+            <h1>Dashboard Leader</h1>
+            <p>Selamat datang, <b id="leaderName">-</b></p>
+        </div>
 
+        <div id="dashboardContent">
+            <div class="loading">Mengambil data dashboard...</div>
+        </div>
+
+        <div class="footer">
+            Internal Employee Performance Appraisal
+        </div>
+
+    </main>
 </div>
 
 <script>
-    // =====================================
-    // KONFIGURASI SUPABASE
-    // =====================================
+/* =====================================
+   KONFIGURASI SUPABASE
+===================================== */
 
-    const SUPABASE_URL = "https://eeujnbrhqchaxvmazrxh.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_mdatSGkPH0YxRogMzDjD5w_kX-jeP7S";
+const SUPABASE_URL = "https://eeujnbrhqchaxvmazrxh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_mdatSGkPH0YxRogMzDjD5w_kX-jeP7S";
 
-    const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
-    // =====================================
-    // ELEMEN HALAMAN
-    // =====================================
+/* =====================================
+   ELEMEN HALAMAN
+===================================== */
 
-    const loginPanel = document.getElementById("loginPanel");
-    const accountPanel = document.getElementById("accountPanel");
-    const loginForm = document.getElementById("loginForm");
-    const loginButton = document.getElementById("loginButton");
-    const logoutButton = document.getElementById("logoutButton");
-    const message = document.getElementById("message");
-    const accountInfo = document.getElementById("accountInfo");
+const loginPage = document.getElementById("loginPage");
+const dashboardPage = document.getElementById("dashboardPage");
+const loginForm = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const logoutButton = document.getElementById("logoutButton");
+const loginMessage = document.getElementById("loginMessage");
+const dashboardContent = document.getElementById("dashboardContent");
 
-    function showMessage(text, type) {
-        message.textContent = text;
-        message.className = "message " + type;
+let currentUser = null;
+
+/* =====================================
+   UTILITAS
+===================================== */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    }[char]));
+}
+
+function showLoginMessage(text, type) {
+    loginMessage.textContent = text;
+    loginMessage.className = "message " + type;
+}
+
+function showLogin() {
+    loginPage.classList.remove("hidden");
+    dashboardPage.classList.add("hidden");
+}
+
+function showDashboard() {
+    loginPage.classList.add("hidden");
+    dashboardPage.classList.remove("hidden");
+}
+
+/* =====================================
+   CEK PROFILE
+===================================== */
+
+async function checkProfile(user) {
+    const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("full_name, role, is_active")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (error) {
+        throw new Error("Gagal membaca profil: " + error.message);
     }
 
-    function clearMessage() {
-        message.textContent = "";
-        message.className = "message";
+    if (!profile) {
+        await supabaseClient.auth.signOut();
+        throw new Error("Profil pengguna tidak ditemukan.");
     }
 
-    function showLogin() {
-        loginPanel.style.display = "block";
-        accountPanel.style.display = "none";
+    if (!profile.is_active) {
+        await supabaseClient.auth.signOut();
+        throw new Error("Akun Anda tidak aktif.");
     }
 
-    function showAccount(profile) {
-        loginPanel.style.display = "none";
-        accountPanel.style.display = "block";
-
-        accountInfo.innerHTML = `
-            Selamat datang, <b>${escapeHTML(profile.full_name)}</b><br>
-            Role: <b>${escapeHTML(profile.role)}</b><br>
-            Status: Aktif
-        `;
+    if (!["admin_pga", "leader"].includes(profile.role)) {
+        await supabaseClient.auth.signOut();
+        throw new Error("Role akun tidak memiliki akses.");
     }
 
-    function escapeHTML(value) {
-        return String(value).replace(/[&<>"']/g, function(char) {
-            return {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            }[char];
-        });
+    if (profile.role !== "leader") {
+        throw new Error(
+            "Login Admin PGA terdeteksi. Dashboard Admin akan dibuat pada tahap berikutnya."
+        );
     }
 
-    // =====================================
-    // CEK PROFILE PENGGUNA
-    // =====================================
+    currentUser = user;
 
-    async function checkProfile(user) {
-        const { data, error } = await supabaseClient
-            .from("profiles")
-            .select("full_name, role, is_active")
-            .eq("id", user.id)
-            .maybeSingle();
+    document.getElementById("leaderName").textContent =
+        profile.full_name;
 
-        if (error) {
-            throw new Error("Gagal membaca profil: " + error.message);
-        }
+    showDashboard();
 
-        if (!data) {
-            await supabaseClient.auth.signOut();
-            throw new Error("Profil pengguna tidak ditemukan.");
-        }
+    await loadDashboard(user.id);
+}
 
-        if (!data.is_active) {
-            await supabaseClient.auth.signOut();
-            throw new Error("Akun Anda sudah tidak aktif.");
-        }
+/* =====================================
+   LOAD DASHBOARD LEADER
+===================================== */
 
-        if (!["admin_pga", "leader"].includes(data.role)) {
-            await supabaseClient.auth.signOut();
-            throw new Error("Role akun tidak memiliki akses.");
-        }
-
-        showAccount(data);
-        clearMessage();
-
-        await loadEmployeeTest(user.id);
-    }
-
-        
-async function loadEmployeeTest(userId) {
-    const container = document.getElementById("employeeTest");
-    const list = document.getElementById("employeeList");
-
-    container.style.display = "block";
-    list.textContent = "Mengambil data penilaian...";
+async function loadDashboard(userId) {
+    dashboardContent.innerHTML =
+        '<div class="loading">Mengambil data dashboard...</div>';
 
     try {
+
         // 1. Ambil periode aktif
         const { data: periods, error: periodError } =
             await supabaseClient
@@ -327,13 +561,17 @@ async function loadEmployeeTest(userId) {
         if (periodError) throw periodError;
 
         if (!periods || periods.length === 0) {
-            list.textContent = "Belum ada periode penilaian aktif.";
+            dashboardContent.innerHTML = `
+                <div class="empty-state">
+                    Belum ada periode penilaian aktif.
+                </div>
+            `;
             return;
         }
 
         const period = periods[0];
 
-        // 2. Ambil karyawan yang ditugaskan
+        // 2. Ambil penugasan Leader
         const { data: assignments, error: assignmentError } =
             await supabaseClient
                 .from("leader_employee_assignments")
@@ -342,31 +580,44 @@ async function loadEmployeeTest(userId) {
 
         if (assignmentError) throw assignmentError;
 
-        const ids = assignments.map(item => item.employee_id);
+        const employeeIds = assignments.map(
+            item => item.employee_id
+        );
 
-        if (ids.length === 0) {
-            list.textContent = "Belum ada karyawan yang ditugaskan.";
+        if (employeeIds.length === 0) {
+            dashboardContent.innerHTML = `
+                <div class="empty-state">
+                    Belum ada karyawan yang ditugaskan kepada Anda.
+                </div>
+            `;
             return;
         }
 
-        // 3. Ambil data karyawan aktif
+        // 3. Ambil data karyawan
         const { data: employees, error: employeeError } =
             await supabaseClient
                 .from("employees")
-                .select("id, employee_no, full_name, job_level, department, section")
-                .in("id", ids)
+                .select(`
+                    id,
+                    employee_no,
+                    full_name,
+                    job_level,
+                    department,
+                    section
+                `)
+                .in("id", employeeIds)
                 .eq("is_active", true)
                 .order("full_name");
 
         if (employeeError) throw employeeError;
 
-        // 4. Ambil hasil penilaian periode aktif
+        // 4. Ambil status penilaian
         const { data: appraisals, error: appraisalError } =
             await supabaseClient
                 .from("appraisal_header")
                 .select("employee_id, status, submitted_at")
                 .eq("period_id", period.id)
-                .in("employee_id", ids);
+                .in("employee_id", employeeIds);
 
         if (appraisalError) throw appraisalError;
 
@@ -376,156 +627,204 @@ async function loadEmployeeTest(userId) {
             appraisalMap[item.employee_id] = item;
         });
 
-        // 5. Tampilkan daftar dan status
-        const completed = employees.filter(
-            employee => appraisalMap[employee.id]?.status === "selesai"
+        // 5. Hitung ringkasan
+        const completed = employees.filter(employee =>
+            appraisalMap[employee.id]?.status === "selesai"
         ).length;
 
         const pending = employees.length - completed;
 
+        const formatDate = date => {
+            return new Date(date + "T00:00:00").toLocaleDateString(
+                "id-ID",
+                {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+        };
+
+        // 6. Tampilkan periode dan ringkasan
         let html = `
-            <div style="
-                background:#eff6ff;
-                padding:12px;
-                border-radius:8px;
-                margin-bottom:15px;
-            ">
-                <b>${escapeHTML(period.period_name)}</b>
-                <div style="margin-top:8px;color:#475569;">
-                    Total: ${employees.length} karyawan<br>
-                    Selesai: ${completed}<br>
-                    Belum Dinilai: ${pending}
+            <section class="period-card">
+                <div class="period-label">PERIODE PENILAIAN AKTIF</div>
+                <div class="period-name">
+                    ${escapeHTML(period.period_name)}
                 </div>
-            </div>
+                <div class="period-date">
+                    ${formatDate(period.start_date)}
+                    – ${formatDate(period.end_date)}
+                </div>
+            </section>
+
+            <section class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-number">
+                        ${employees.length}
+                    </div>
+                    <div class="summary-label">Total Karyawan</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-number number-green">
+                        ${completed}
+                    </div>
+                    <div class="summary-label">Selesai</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-number number-orange">
+                        ${pending}
+                    </div>
+                    <div class="summary-label">Belum Dinilai</div>
+                </div>
+            </section>
+
+            <div class="section-title">Daftar Karyawan</div>
+
+            <section class="employee-list">
         `;
 
-        employees.forEach(employee => {
-            const appraisal = appraisalMap[employee.id];
-            const isDone = appraisal?.status === "selesai";
-
-            const statusText = isDone
-                ? "SELESAI"
-                : "BELUM DINILAI";
-
-            const statusColor = isDone ? "#15803d" : "#b45309";
-            const statusBackground = isDone ? "#dcfce7" : "#fef3c7";
-
+        // 7. Tampilkan kartu karyawan
+        if (employees.length === 0) {
             html += `
-                <div style="
-                    padding:13px 0;
-                    border-bottom:1px solid #e2e8f0;
-                ">
-                    <div style="font-weight:bold;">
-                        ${escapeHTML(employee.full_name)}
-                    </div>
-
-                    <div style="font-size:12px;color:#64748b;margin-top:4px;">
-                        NIK: ${escapeHTML(employee.employee_no)}<br>
-                        Level: ${escapeHTML(employee.job_level)}<br>
-                        Bagian: ${escapeHTML(employee.section || "-")}
-                    </div>
-
-                    <span style="
-                        display:inline-block;
-                        margin-top:9px;
-                        padding:5px 9px;
-                        border-radius:20px;
-                        font-size:11px;
-                        font-weight:bold;
-                        color:${statusColor};
-                        background:${statusBackground};
-                    ">
-                        ${statusText}
-                    </span>
+                <div class="empty-state">
+                    Tidak ada karyawan aktif.
                 </div>
             `;
-        });
+        } else {
+            employees.forEach(employee => {
 
-        list.innerHTML = html;
+                const appraisal = appraisalMap[employee.id];
+                const isDone = appraisal?.status === "selesai";
+
+                html += `
+                    <article class="employee-card">
+
+                        <div class="employee-name">
+                            ${escapeHTML(employee.full_name)}
+                        </div>
+
+                        <div class="employee-meta">
+                            NIK: ${escapeHTML(employee.employee_no)}<br>
+                            Level: ${escapeHTML(employee.job_level)}<br>
+                            Departemen: ${escapeHTML(employee.department || "-")}<br>
+                            Section: ${escapeHTML(employee.section || "-")}
+                        </div>
+
+                        <span class="status ${
+                            isDone ? "status-done" : "status-pending"
+                        }">
+                            ${isDone ? "SELESAI" : "BELUM DINILAI"}
+                        </span>
+
+                        <div class="employee-note">
+                            ${
+                                isDone
+                                ? "Penilaian sudah dikirim."
+                                : "Menunggu penilaian dari Leader."
+                            }
+                        </div>
+
+                    </article>
+                `;
+            });
+        }
+
+        html += `</section>`;
+
+        dashboardContent.innerHTML = html;
 
     } catch (error) {
-        list.textContent = "Gagal mengambil data: " + error.message;
+        dashboardContent.innerHTML = `
+            <div class="empty-state">
+                Gagal mengambil data dashboard:<br>
+                ${escapeHTML(error.message)}
+            </div>
+        `;
     }
 }
 
+/* =====================================
+   LOGIN
+===================================== */
 
-    // =====================================
-    // LOGIN
-    // =====================================
+loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-    loginForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
+    loginButton.disabled = true;
+    loginButton.textContent = "Memproses...";
+    loginMessage.className = "message";
 
-        clearMessage();
-        loginButton.disabled = true;
-        loginButton.textContent = "Memproses...";
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-
-        try {
-            const { data, error } = await supabaseClient.auth.signInWithPassword({
+    try {
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
                 email,
                 password
             });
 
-            if (error) throw error;
+        if (error) throw error;
 
-            await checkProfile(data.user);
+        await checkProfile(data.user);
 
-        } catch (error) {
-            showLogin();
-            showMessage(error.message, "error");
-
-        } finally {
-            loginButton.disabled = false;
-            loginButton.textContent = "Login";
-        }
-    });
-
-    // =====================================
-    // LOGOUT
-    // =====================================
-
-    logoutButton.addEventListener("click", async function() {
-        logoutButton.disabled = true;
-
-        const { error } = await supabaseClient.auth.signOut();
-
-        logoutButton.disabled = false;
-
-        if (error) {
-            showMessage(error.message, "error");
-            return;
-        }
-
+    } catch (error) {
         showLogin();
-        clearMessage();
-    });
+        showLoginMessage(error.message, "error");
 
-    // =====================================
-    // CEK SESSION SAAT HALAMAN DIBUKA
-    // =====================================
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+    }
+});
 
-    async function initialize() {
-        try {
-            const { data, error } = await supabaseClient.auth.getSession();
+/* =====================================
+   LOGOUT
+===================================== */
 
-            if (error) throw error;
+logoutButton.addEventListener("click", async () => {
+    logoutButton.disabled = true;
 
-            if (data.session) {
-                await checkProfile(data.session.user);
-            } else {
-                showLogin();
-            }
+    const { error } = await supabaseClient.auth.signOut();
 
-        } catch (error) {
-            showLogin();
-            showMessage(error.message, "error");
-        }
+    logoutButton.disabled = false;
+
+    if (error) {
+        alert("Gagal logout: " + error.message);
+        return;
     }
 
-    initialize();
+    currentUser = null;
+    showLogin();
+});
+
+/* =====================================
+   CEK SESSION
+===================================== */
+
+async function initialize() {
+    try {
+        const { data, error } =
+            await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session) {
+            await checkProfile(data.session.user);
+        } else {
+            showLogin();
+        }
+
+    } catch (error) {
+        showLogin();
+        showLoginMessage(error.message, "error");
+    }
+}
+
+initialize();
 </script>
 
 </body>
